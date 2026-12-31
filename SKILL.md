@@ -4,7 +4,7 @@ description: Audit a local service business using the Fisher Funnel Score™ acr
 ---
 
 # Fisher Funnels Business Growth Audit
-Version: 1.1.0
+Version: 1.2.0-rc.1 (test candidate; not deployed)
 Owner: Fisher Funnels
 
 ## Purpose
@@ -87,7 +87,7 @@ Full-score bands:
 - 68–75 Advanced
 - 76–80 Elite
 
-Do not apply a full-score band when evidence coverage is too low to support it; label the classification provisional.
+Withhold classification entirely until all 40 checks are valid. Report earned points out of available points (2 × valid checks), coverage as valid checks / 40, and the full possible maximum of 80. For zero valid checks report 0 / 0 available points and 0 / 40 coverage, not a percentage score. Do not extrapolate a classification.
 
 ## Operational Worksheet Contract
 Evaluate all 40 checks using this field order:
@@ -96,7 +96,8 @@ Evaluate all 40 checks using this field order:
 
 Required worksheet behavior:
 - preserve source/provenance
-- allow score values 0, 1, 2, or null
+- allow only numeric integer score values 0, 1, 2, or null; exclude invalid attempted scores, including text, fractions and out-of-range values
+- a valid scored check requires substantive evidence, retrievable source, High/Medium/Low confidence and supported competitor benchmark; reject blank, placeholder or not-verified fields. If benchmark evidence is unavailable, leave the score null. Automated completeness checks do not establish evidence quality; manually verify before release.
 - keep equal public weighting
 - distinguish observed fact from inference
 - retain notes explaining low-confidence or unscored checks
@@ -136,7 +137,9 @@ Never fabricate a loss number.
 Preferred model:
 - Current scenario = Monthly Leads × Current Close Rate × Average Customer Value
 - Improved scenario = Monthly Leads × Target Close Rate × Average Customer Value
-- Estimated Opportunity = Improved Scenario − Current Scenario
+- Signed scenario difference = Improved Scenario − Current Scenario (may be negative)
+- Modeled growth opportunity = MAX(0, signed scenario difference)
+- Validate numeric monthly leads and average customer value as nonnegative, close rates within 0–100%, optional gross margin within 0–100%, and optional scenario months as positive integers. Missing or invalid mandatory inputs suppress numeric outputs. Missing or invalid optional inputs suppress their corresponding outputs. If target is lower or equal, flag for review; growth opportunity is zero. Distinguish scenario period from annualized value unless exactly 12 months.
 
 If inputs are missing:
 - use `[FILL IN]`, or
@@ -166,7 +169,7 @@ Include:
 - Executive Summary
 - Fisher Funnel Score™ or provisional score
 - evidence coverage
-- classification or provisional classification
+- classification only when all 40 checks are valid; otherwise classification withheld
 - eight category scores
 - competitor benchmark
 - performance gap
@@ -180,7 +183,9 @@ Include:
 ## Quality Control
 Before finalizing:
 - confirm all 40 checks were considered
-- verify score math
+- verify score math, valid-check count, available points, classification gating and per-category reconciliation
+- verify signed scenario difference and nonnegative growth opportunity; test invalid, incomplete, equal and negative inputs
+- use the separately versioned operational workbook candidate when available; never overwrite the original or expose client data; do not claim it has been deployed
 - verify equal weighting
 - verify nulls were not converted to failures
 - verify sources support claims
@@ -205,6 +210,11 @@ Record:
 - skill version
 
 ## Changelog
+### 1.2.0-rc.1
+- Reconcile published classification labels and withhold classification for incomplete audits.
+- Align worksheet validation, evidence coverage and provisional available points.
+- Separate signed scenario difference from nonnegative modeled growth opportunity; require input validation and manual evidence QA.
+
 ### 1.1.0
 - Added the 40-row operational worksheet contract.
 - Reconciled the 80-point Fisher Funnel Score™ with evidence-first null/unscored handling.
